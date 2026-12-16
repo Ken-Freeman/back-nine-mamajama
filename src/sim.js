@@ -47,9 +47,11 @@ function makeHole(i,opt){
   const decor=[], kinds=['bush','bush','bush','flower','flower','rock','rock','sheep','tent','windmill','cart'];
   for(let k=0;k<34;k++){ const y=-18+(L+50)*r(50,k), side=r(51,k)<.5?-1:1, x=clamp(fx(y)+side*(fw+9+r(52,k)*50),-72,72), t=kinds[Math.floor(r(53,k)*kinds.length)];
     if(haz.some(z=>dist(x,y,z.x,z.y)<z.r+6)) continue; decor.push({t,x,y,v:r(54,k)}); }
+  decor.push({t:'stand',x:fx(20)-fw-30,y:20,v:r(60)},{t:'stand',x:gx+gr+30,y:L+6,v:r(61)});
+  const forest=[]; for(let y=-40;y<L+70;y+=9+r(62,Math.floor(y))*7) for(const side of[-1,1]){ const x=fx(clamp(y,0,L))+side*(fw+17+r(63,Math.floor(y),side)*22); if(haz.some(z=>dist(x,y,z.x,z.y)<z.r+4)) continue; forest.push({x,y,h:15+r(64,Math.floor(y),side)*9,r:4.5+r(65,Math.floor(y),side)*2.5,v:r(66,Math.floor(y),side)}); }
   const ky=mid?0:L*(.3+.3*r(30)), k={x:fx(ky)+(r(31)<.5?-1:1)*(fw+5+r(32)*7),y:ky};
   const wspd=Math.round((mid?10:0)+r(40)*(mid?10:12)), wa=r(41)*6.283;
-  return {i,par,L,fx,fw,gx,gr,pin,haz,decor,kacper:mid?null:k,wind:{spd:wspd,ang:wa,x:Math.sin(wa)*wspd,y:Math.cos(wa)*wspd},mid:!!mid};
+  return {i,par,L,fx,fw,gx,gr,pin,haz,decor,forest,kacper:mid?null:k,wind:{spd:wspd,ang:wa,x:Math.sin(wa)*wspd,y:Math.cos(wa)*wspd},mid:!!mid};
 }
 function makeDay(seed,opt){ SEED=seed; const holes=[]; for(let i=0;i<5;i++) holes.push(makeHole(i,opt&&opt.midnight?{midnight:1}:null)); return {holes}; }
 

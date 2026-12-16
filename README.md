@@ -7,9 +7,11 @@ A daily doodle golf game for friends, narrated by a manic, over-the-top movie st
 ## Play
 Open `index.html` in a browser. Everyone gets the same hole each day (seeded by date). Easy is the default.
 
-- Move the mouse (or arrow keys) to place the landing circle. Gold is a pure strike, the dashed halo is decent.
+- The camera sits behind the golfer while you aim and swing, then follows the ball through the air over the landscape.
+- Move the mouse (or arrow keys) to aim. Pick a club (tap it, or Q and E). Each club has its own distance, launch height, run-out and accuracy: low woods run far but clip trees, high wedges stop fast. Set power with the plus and minus buttons or up and down arrows.
+- Safe is a normal swing. Rip It (R) adds 15% distance but sprays wider.
 - Hold Space for the backswing (it freezes at the top), let go to swing down, then click or press Space when the marker is in the green window. Early hooks left, late slices right.
-- `R` toggles Rip It: 15% farther but wilder. On the green the same swing is a putt and timing sets the pace.
+- On the green you putt; if the ball lands within a few yards of the pin it auto-putts for one more stroke.
 - A hole ends at par + 3 strokes. Points: ace 6, eagle 5, birdie 3, par 2, bogey 1, worse 0.
 - On phones: tap the big button to wind up, tap again to swing down, tap again to hit.
 

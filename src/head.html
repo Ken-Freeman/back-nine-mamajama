@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golf meets Guy</title>
+<meta name="description" content="A daily five-hole doodle golf game narrated by a manic, over-the-top movie star.">
+<style>
+:root{--paper:#fbf6e6;--ink:#2a2a2a;--panel:#fffdf4;--line:#cfc7a8;--grass:#8fd16f;--gold:#ffc233;--red:#e5484d;--dim:#6b6a5c;--blue:#3a8fd9;
+ --display:'Impact','Arial Black',sans-serif;--body:'Segoe UI','Helvetica Neue',Arial,sans-serif;--hand:'Comic Sans MS','Marker Felt','Chalkboard SE',cursive;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body)}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:3px solid var(--ink);flex-wrap:wrap;background:#e8f3d0}
+.brand{font-family:var(--display);font-size:clamp(18px,3vw,26px);letter-spacing:.02em;transform:rotate(-1deg)}
+.meta{font:700 14px var(--hand);color:var(--dim)}
+.tally{margin-left:auto;display:flex;align-items:center;gap:10px}
+.total{font:400 28px var(--display);min-width:2ch;text-align:right}
+.iconbtn{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:var(--panel);font:700 16px var(--body);cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,520px) minmax(260px,1fr);gap:16px;padding:14px 16px;max-width:980px;margin:0 auto}
+.stage{position:relative;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:#9bc27a;align-self:start}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.chip{font:700 13px var(--hand);background:rgba(255,253,244,.92);border:2px solid var(--ink);border-radius:8px;padding:3px 8px}
+.chip.hot{background:var(--gold)}
+#banner{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(92%,440px);text-align:center;pointer-events:none;opacity:0;transition:opacity .15s}
+#banner.on{opacity:1}
+#banner .big{display:inline-block;font:400 clamp(24px,6vw,40px)/1 var(--display);background:var(--paper);border:3px solid var(--ink);padding:8px 16px;border-radius:10px;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+#banner.good .big{background:var(--gold)}#banner.bad .big{background:var(--red);color:#fff}
+#banner .sub{margin:10px auto 0;font:600 clamp(14px,3.4vw,17px)/1.3 var(--hand);background:rgba(255,253,244,.96);border:2px solid var(--ink);border-radius:8px;padding:7px 10px;display:inline-block}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:12px 14px}
+.card h2{margin:0 0 6px;font:700 13px var(--hand);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.btn{font:400 20px var(--display);letter-spacing:.04em;border:3px solid var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--gold);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.alt{background:var(--panel)}.btn:disabled{opacity:.5;cursor:default}
+.seg{display:flex;border:3px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{flex:1;background:var(--panel);border:0;font:400 17px var(--display);padding:8px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:3px solid var(--ink)}.seg button.on{background:var(--gold)}
+#bar{position:relative;height:30px;border:3px solid var(--ink);border-radius:8px;background:#fff;margin:6px 0 10px;overflow:hidden}
+#win{position:absolute;top:0;bottom:0;background:#6fd36f;border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+#mark{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:var(--red);border:1px solid var(--ink);left:0}
+.keys{font:600 13px/1.45 var(--hand);color:var(--dim);margin:8px 0 0}
+kbd{font:700 12px var(--hand);border:2px solid var(--ink);border-bottom-width:3px;border-radius:5px;padding:0 5px;background:#fff;color:var(--ink)}
+.overlay{position:fixed;inset:0;background:rgba(40,40,30,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal{background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:20px;max-width:500px;max-height:92vh;overflow:auto;box-shadow:8px 8px 0 var(--ink)}
+.modal h1{font:400 32px/1 var(--display);margin:0 0 10px;transform:rotate(-1deg)}
+.modal p{margin:0 0 10px;line-height:1.4}
+.modal .loud{font:700 17px/1.3 var(--hand)}
+.share{width:100%;margin:6px 0;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px;font:14px/1.4 var(--body);resize:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.foot{color:var(--dim);font:600 13px var(--hand);text-align:center;padding:6px 16px 24px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button,canvas{-webkit-user-select:none;user-select:none;touch-action:manipulation}canvas{touch-action:none}
+@media (max-width:860px){main{grid-template-columns:1fr;padding:10px}
+ .swingcard{position:fixed;left:8px;right:8px;bottom:8px;z-index:6;padding:8px 10px;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
+ .swingcard h2,.swingcard .keys{display:none}.swingcard .seg{margin-bottom:6px}#bar{margin:4px 0 8px;height:24px}body{padding-bottom:190px}.brand{font-size:18px}}
+@keyframes pop{0%{transform:scale(.25) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(1deg);opacity:1}100%{transform:scale(1) rotate(-2deg)}}
+#banner.on .big{animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+@media (prefers-reduced-motion:reduce){#banner{transition:none}#banner.on .big{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Golf meets Guy</div>
+  <div class="meta" id="meta"></div>
+  <div class="tally"><div class="total" id="total" title="Points">0</div><button class="iconbtn" id="helpBtn" aria-label="How to play">?</button></div>
+</header>
+<main id="game">
+  <section class="stage" id="stage">
+    <canvas id="cv" width="480" height="640" aria-label="Golf hole, overhead doodle map"></canvas>
+    <div class="hud"><span class="chip hot" id="chipHole"></span><span class="chip" id="chipShot"></span><span class="chip" id="chipWind"></span><span class="chip" id="chipAim"></span></div>
+    <div id="banner" role="status" aria-live="polite"><div class="big" id="bigTxt"></div><div class="sub" id="subTxt"></div></div>
+  </section>
+  <aside class="side">
+    <div class="card swingcard"><h2>Your swing</h2>
+      <div class="seg" role="group" aria-label="Shot type"><button id="mS" class="on">Safe (R)</button><button id="mR">Rip It (R)</button></div>
+      <div id="bar" aria-label="Timing bar"><div id="win"></div><div id="mark"></div></div>
+      <button class="btn" id="mainBtn" style="width:100%">Hold to swing (Space)</button>
+      <p class="keys">Move the mouse (or <kbd>arrow keys</kbd>) to place the circle where you want the ball to land. Gold is a pure strike, the dashed halo is a decent one. <kbd>Hold Space</kbd> for the backswing, which freezes at the top so you can fine-tune. <b>Let go</b> to swing down, then click or press <kbd>Space</kbd> as the marker hits the green. Early hooks left, late slices right. <kbd>R</kbd> toggles Rip It: 15% farther, wilder.</p></div>
+  </aside>
+</main>
+<div class="foot">Made-up golfers, made-up courses, one very real commitment. For friends only.</div>
+<div class="overlay" id="intro" hidden><div class="modal" id="introBox"></div></div>
